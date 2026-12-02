@@ -134,9 +134,7 @@ def _get_article_flag_key(
     is_syndicated: bool,
     connection,
 ) -> int:
-    """
-    Resolve article_flag_key using authoritative staging metadata.
-    """
+
     allowed_validity_values = {
         "Valid",
         "Invalid",
@@ -149,11 +147,14 @@ def _get_article_flag_key(
             f"{timestamp_validity!r}."
         )
 
-    syndication_indicator = (
-        "Syndicated"
-        if bool(is_syndicated)
-        else "Not syndicated"
-    )
+    if timestamp_validity == "Unknown":
+        syndication_indicator = "Unknown"
+    else:
+        syndication_indicator = (
+            "Syndicated"
+            if bool(is_syndicated)
+            else "Not syndicated"
+        )
 
     row = connection.execute(
         text(
